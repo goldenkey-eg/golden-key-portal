@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golden Key · Exposé</title>
+<link rel="stylesheet" href="exp.css">
+<style>body{margin:0;background:#e9e6df}.gkbar{position:sticky;top:0;z-index:9;background:#14213d;color:#fff;padding:8px 16px;display:flex;gap:10px;align-items:center;font:14px system-ui}.gkbar button,.gkbar a{background:#b8892b;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;text-decoration:none;font-size:14px}@media print{.gkbar{display:none}body{background:#fff}}</style></head>
+<body><div class="gkbar"><a href="/#">←</a><b style="flex:1">Golden Key</b><button onclick="print()">PDF / Print</button></div><div id="root" style="padding:16px 0">Loading…</div>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+import {renderExpose} from './exp.js';
+const sb=createClient('https://qmghkttvzqapysefablx.supabase.co','sb_publishable_dClcUM_tRo6eVPCRGx_yuA__8qTlERr');
+const q=new URLSearchParams(location.search);
+const {data:{session}}=await sb.auth.getSession();
+if(!session){document.getElementById('root').innerHTML='<p style="text-align:center;font:16px system-ui">Please sign in first.</p>';}
+else{
+let u;if(q.get('u')){u=(await sb.from('units').select('*').eq('id',q.get('u')).single()).data}else{u=(await sb.from('units').select('*').eq('ein_id',q.get('ein')).single()).data}
+if(!u){document.getElementById('root').textContent='Unit not found'}else{
+const p=(await sb.from('projects').select('*').eq('id',u.project_id).single()).data;
+document.getElementById('root').innerHTML=renderExpose(u,p,{plans:u.plans||{}});
+document.title=p.name+' · '+u.code+' · Golden Key';
+await document.fonts.ready;window.__ready=1}}
+</script></body></html>
