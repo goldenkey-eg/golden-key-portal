@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golden Key</title>
+<style>
+:root{--g:#b8892b;--d:#14213d;--l:#faf6ec}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Tahoma,sans-serif;background:var(--l);color:#222}
+header{background:var(--d);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header .logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;color:var(--g);cursor:pointer}
+header .sp{flex:1}button,.btn{background:var(--g);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px}
+button.s{background:transparent;border:1px solid #fff5;color:#fff}button.o{background:#fff;color:var(--d);border:1px solid #ccc}
+main{max-width:1100px;margin:20px auto;padding:0 14px}.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 4px #0001;margin-bottom:14px}
+input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:4px 0 10px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.proj{cursor:pointer;padding:0;overflow:hidden}
+.proj .ph{height:110px;background:linear-gradient(135deg,var(--d),var(--g))}.proj .b{padding:12px}.proj h3{margin:0 0 4px}.muted{color:#666;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px;border-bottom:1px solid #eee;text-align:start}th{background:#f3ecd9}
+.tag{background:#f3ecd9;border-radius:6px;padding:2px 8px;font-size:12px}.err{color:#b00020}.ok{color:#0a7a3d}
+.box{max-width:380px;margin:40px auto}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scroll{overflow-x:auto}@media print{header,.noprint{display:none}body{background:#fff}.card{box-shadow:none}}
+</style></head><body>
+<header><div class="logo" onclick="go('')"><svg width="28" height="28" viewBox="0 0 32 32"><circle cx="11" cy="16" r="8" fill="none" stroke="#b8892b" stroke-width="3"/><path d="M19 16h11M26 16v6M30 16v4" stroke="#b8892b" stroke-width="3" fill="none"/></svg><span>Golden Key</span></div><div class="sp"></div><span id="who" class="muted" style="color:#ddd"></span><button class="s" onclick="toggleLang()" id="lb"></button><button class="s" id="out" onclick="logout()" style="display:none"></button></header>
+<main id="app"></main>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+const sb=createClient('https://qmghkttvzqapysefablx.supabase.co','sb_publishable_dClcUM_tRo6eVPCRGx_yuA__8qTlERr');
+const T={ar:{login:'تسجيل الدخول',signup:'حساب جديد',email:'الإيميل',pass:'كلمة السر',name:'الاسم الكامل',phone:'رقم الموبايل',company:'الشركة',client:'عميل',broker:'بروكر',iam:'أنا',logout:'خروج',projects:'المشاريع',search:'ابحث باسم المشروع أو المنطقة',units:'وحدة',from:'يبدأ من',pending:'حسابك قيد المراجعة. هتقدر تدخل بعد موافقة الإدارة.',rejected:'تم رفض الحساب.',dev:'المطوّر',area:'المنطقة',unit:'الوحدة',bld:'المبنى',floor:'الدور',type:'النوع',m2:'م²',view:'الإطلالة',price:'السعر',cash:'السعر كاش',plan:'خطط السداد',offer:'عرض سعر',print:'طباعة / PDF',back:'رجوع',admin:'لوحة الإدارة',approve:'قبول',reject:'رفض',pend:'طلبات البروكر المعلقة',none:'لا يوجد',users:'كل المستخدمين',role:'الدور',status:'الحالة',wrong:'بيانات الدخول غير صحيحة',made:'تم إنشاء الحساب',avail:'متاح',all:'الكل',loading:'جاري التحميل...',egp:'جنيه',welcome:'سجّل دخولك لمشاهدة المشاريع',units_h:'الوحدات',date:'التاريخ',interest:'العرض ده معد من Golden Key. الأسعار قابلة للتغيير.',filt:'تصفية'},en:{login:'Log in',signup:'Sign up',email:'Email',pass:'Password',name:'Full name',phone:'Mobile',company:'Company',client:'Client',broker:'Broker',iam:'I am a',logout:'Log out',projects:'Projects',search:'Search by project or area',units:'units',from:'From',pending:'Your account is under review. You can sign in once the admin approves it.',rejected:'Account rejected.',dev:'Developer',area:'Area',unit:'Unit',bld:'Building',floor:'Floor',type:'Type',m2:'m²',view:'View',price:'Price',cash:'Cash price',plan:'Payment plans',offer:'Price offer',print:'Print / PDF',back:'Back',admin:'Admin panel',approve:'Approve',reject:'Reject',pend:'Pending broker requests',none:'None',users:'All users',role:'Role',status:'Status',wrong:'Wrong email or password',made:'Account created',avail:'Available',all:'All',loading:'Loading...',egp:'EGP',welcome:'Sign in to view projects',units_h:'Units',date:'Date',interest:'Offer prepared by Golden Key. Prices are subject to change.',filt:'Filter'}};
+let lang=localStorage.gkl||'ar',me=null,prof=null;const t=k=>T[lang][k]||k;
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>n==null?'-':Math.round(+n).toLocaleString('en-US');
+window.go=h=>{location.hash=h};window.toggleLang=()=>{lang=lang==='ar'?'en':'ar';localStorage.gkl=lang;route()};
+window.logout=async()=>{await sb.auth.signOut();location.hash='';route()};
+function chrome(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('#lb').textContent=lang==='ar'?'EN':'عربي';$('#out').textContent=t('logout');$('#out').style.display=me?'':'none';$('#who').textContent=prof?prof.email+' · '+prof.role:''}
+function authView(mode='login',msg=''){app.innerHTML=`<div class="card box"><h2>${t(mode)}</h2>${mode==='signup'?`<label>${t('iam')}</label><select id="r"><option value="client">${t('client')}</option><option value="broker">${t('broker')}</option></select><label>${t('name')}</label><input id="n"><label>${t('phone')}</label><input id="ph"><label>${t('company')}</label><input id="co">`:''}<label>${t('email')}</label><input id="e" type="email"><label>${t('pass')}</label><input id="p" type="password"><div id="m" class="${msg.startsWith('!')?'err':'ok'}">${esc(msg.replace(/^!/,''))}</div><div class="row"><button id="go">${t(mode)}</button><button class="o" id="sw">${t(mode==='login'?'signup':'login')}</button></div></div>`;
+$('#sw').onclick=()=>authView(mode==='login'?'signup':'login');
+$('#go').onclick=async()=>{const email=$('#e').value.trim(),password=$('#p').value;
+if(mode==='login'){const {error}=await sb.auth.signInWithPassword({email,password});if(error)return authView('login','!'+t('wrong'));route()}
+else{const {error}=await sb.auth.signUp({email,password,options:{data:{role:$('#r').value,full_name:$('#n').value,phone:$('#ph').value,company:$('#co').value}}});if(error)return authView('signup','!'+error.message);const {error:e2}=await sb.auth.signInWithPassword({email,password});if(e2)return authView('login',t('made'));route()}}}
+async function load(){const {data:{session}}=await sb.auth.getSession();me=session?.user||null;prof=null;if(me){const {data}=await sb.from('profiles').select('*').eq('id',me.id).single();prof=data}chrome()}
+const canDev=()=>prof&&prof.status==='active'&&['broker','admin'].includes(prof.role);
+async function route(){await load();const h=location.hash.slice(1);
+if(!me)return authView('login');
+if(prof.status==='pending'){app.innerHTML=`<div class="card box"><h3>${t('pending')}</h3></div>`;return}
+if(prof.status!=='active'){app.innerHTML=`<div class="card box"><h3>${t('rejected')}</h3></div>`;return}
+if(h==='admin'&&prof.role==='admin')return adminView();
+if(h.startsWith('p/'))return projView(h.slice(2));
+if(h.startsWith('o/'))return offerView(h.slice(2));
+return listView()}
+let cache=null;
+async function listView(){app.innerHTML=t('loading');if(!cache){const {data}=await sb.from('projects').select('id,name,area,size,units,from_price,sort').order('name').limit(500);cache=data||[]}
+const adm=prof.role==='admin'?`<button onclick="go('admin')">${t('admin')}</button>`:'';
+app.innerHTML=`<div class="row noprint"><h2 style="flex:1">${t('projects')} (${cache.length})</h2>${adm}</div><input id="q" placeholder="${t('search')}"><div class="grid" id="g"></div>`;
+const draw=()=>{const q=$('#q').value.toLowerCase();$('#g').innerHTML=cache.filter(p=>(p.name+' '+p.area).toLowerCase().includes(q)).map(p=>`<div class="card proj" onclick="go('p/${p.id}')"><div class="ph"></div><div class="b"><h3>${esc(p.name)}</h3><div class="muted">${esc(p.area)}</div><div class="muted">${p.units} ${t('units')} · ${esc(p.size)}</div><div><span class="tag">${esc(p.from_price)}</span></div></div></div>`).join('')};$('#q').oninput=draw;draw()}
+function cashOf(u,plan){const pl=(u.plan||plan||[]).join(' ');const m=pl.match(/(\d+)\s*%\s*discount on full payment/i);return m&&u.list_price?u.list_price*(1-m[1]/100):null}
+async function projView(id){app.innerHTML=t('loading');const [{data:p},{data:us},{data:pv}]=await Promise.all([sb.from('projects').select('*').eq('id',id).single(),sb.from('units').select('*').eq('project_id',id).order('code').limit(2000),canDev()?sb.from('project_private').select('developer').eq('project_id',id).maybeSingle():Promise.resolve({data:null})]);
+if(!p){go('');return}
+const sorted=us.slice().sort((a,b)=>(a.list_price??1e15)-(b.list_price??1e15));
+app.innerHTML=`<button class="o noprint" onclick="go('')">← ${t('back')}</button><div class="card"><h2>${esc(p.name)}</h2><div class="muted">${t('area')}: ${esc(p.area)}${pv?.developer?` · ${t('dev')}: <b>${esc(pv.developer)}</b>`:''}</div><p style="white-space:pre-line">${esc(p.blurb)}</p>${p.lat?`<a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank">Google Maps</a>`:''}</div>
+${(p.plan||[]).length?`<div class="card"><h3>${t('plan')}</h3><ul>${p.plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+<div class="card"><h3>${t('units_h')} (${us.length})</h3><div class="scroll"><table><tr><th>${t('unit')}</th><th>${t('bld')}</th><th>${t('floor')}</th><th>${t('type')}</th><th>${t('m2')}</th><th>${t('view')}</th><th>${t('price')} (${t('egp')})</th><th>${t('cash')}</th><th></th></tr>${sorted.map(u=>{const c=cashOf(u,p.plan);return `<tr><td>${esc(u.code)}</td><td>${esc(u.building)}</td><td>${esc(u.floor)}</td><td>${esc(u.type)}</td><td>${u.m2??''}</td><td>${esc(u.view)}</td><td>${u.list_price?fmt(u.list_price):'-'}</td><td>${c?fmt(c):'-'}</td><td><a href="#o/${u.id}" class="btn" style="font-size:12px">${t('offer')}</a></td></tr>`}).join('')}</table></div></div>`}
+async function offerView(uid){app.innerHTML=t('loading');const {data:u}=await sb.from('units').select('*').eq('id',uid).single();if(!u){go('');return}const {data:p}=await sb.from('projects').select('*').eq('id',u.project_id).single();const c=cashOf(u,p.plan);
+app.innerHTML=`<div class="noprint row"><button class="o" onclick="go('p/${p.id}')">← ${t('back')}</button><button onclick="print()">${t('print')}</button></div><div class="card" style="max-width:760px;margin:14px auto"><div style="display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--g);padding-bottom:10px"><svg width="40" height="40" viewBox="0 0 32 32"><circle cx="11" cy="16" r="8" fill="none" stroke="#b8892b" stroke-width="3"/><path d="M19 16h11M26 16v6M30 16v4" stroke="#b8892b" stroke-width="3" fill="none"/></svg><h2 style="margin:0;color:var(--g)">Golden Key</h2><span style="flex:1"></span><b>${t('offer')}</b></div><h3>${esc(p.name)} — ${esc(p.area)}</h3><table><tr><th>${t('unit')}</th><td>${esc(u.code)}</td><th>${t('type')}</th><td>${esc(u.type)}</td></tr><tr><th>${t('floor')}</th><td>${esc(u.floor)}</td><th>${t('m2')}</th><td>${u.m2??''}</td></tr><tr><th>${t('bld')}</th><td>${esc(u.building)}</td><th>${t('view')}</th><td>${esc(u.view)}</td></tr><tr><th>${t('price')}</th><td colspan=3><b>${u.list_price?fmt(u.list_price)+' '+t('egp'):'-'}</b></td></tr>${c?`<tr><th>${t('cash')}</th><td colspan=3><b>${fmt(c)} ${t('egp')}</b></td></tr>`:''}</table>${((u.plan||p.plan)||[]).length?`<h4>${t('plan')}</h4><ul>${(u.plan||p.plan).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<p class="muted">${t('interest')} · ${new Date().toLocaleDateString()}</p></div>`}
+async function adminView(){app.innerHTML=t('loading');const {data}=await sb.from('profiles').select('*').order('created_at',{ascending:false}).limit(500);const pend=data.filter(x=>x.role==='broker'&&x.status==='pending');
+const row=x=>`<tr><td>${esc(x.full_name)}</td><td>${esc(x.email)}</td><td>${esc(x.phone)}</td><td>${esc(x.company)}</td><td>${x.role}</td><td>${x.status}</td><td>${x.status!=='active'?`<button onclick="setSt('${x.id}','active')">${t('approve')}</button>`:''} ${x.status!=='rejected'&&x.role!=='admin'?`<button class="o" onclick="setSt('${x.id}','rejected')">${t('reject')}</button>`:''}</td></tr>`;
+app.innerHTML=`<button class="o" onclick="go('')">← ${t('back')}</button><div class="card"><h3>${t('pend')} (${pend.length})</h3><div class="scroll"><table><tr><th>${t('name')}</th><th>${t('email')}</th><th>${t('phone')}</th><th>${t('company')}</th><th>${t('role')}</th><th>${t('status')}</th><th></th></tr>${pend.map(row).join('')||`<tr><td colspan=7>${t('none')}</td></tr>`}</table></div></div><div class="card"><h3>${t('users')} (${data.length})</h3><div class="scroll"><table><tr><th>${t('name')}</th><th>${t('email')}</th><th>${t('phone')}</th><th>${t('company')}</th><th>${t('role')}</th><th>${t('status')}</th><th></th></tr>${data.map(row).join('')}</table></div></div>`}
+window.setSt=async(id,s)=>{await sb.from('profiles').update({status:s}).eq('id',id);adminView()};
+window.addEventListener('hashchange',route);sb.auth.onAuthStateChange(()=>{});route();
+</script></body></html>
