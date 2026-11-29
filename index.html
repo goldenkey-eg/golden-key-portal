@@ -50,6 +50,7 @@ const {error}=await sb.auth.signUp({email,password,options:{data}});if(error)ret
 async function load(){const {data:{session}}=await sb.auth.getSession();me=session?.user||null;prof=null;if(me){const {data}=await sb.from('profiles').select('*').eq('id',me.id).single();prof=data}chrome()}
 const canDev=()=>prof&&prof.status==='active'&&['broker','admin'].includes(prof.role);
 async function route(){await load();const h=location.hash.slice(1);
+if(me&&!prof){await sb.auth.signOut();me=null}
 if(!me)return authView('login');
 if(prof.status==='pending'){app.innerHTML=`<div class="card box"><h3>${t('pending')}</h3></div>`;return}
 if(prof.status!=='active'){app.innerHTML=`<div class="card box"><h3>${t('rejected')}</h3></div>`;return}
