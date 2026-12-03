@@ -7,7 +7,7 @@
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {renderExpose,applyLang,XLANGS,xtr} from './exp.js';
-const XLG=localStorage.gkxl||'en';{const s=document.createElement('select');s.id='xl';s.title='Exposé language';s.style.cssText='background:#14213d;color:#fff;border:1px solid #fff5;border-radius:8px;padding:7px 8px;font-size:14px';s.innerHTML='<option value="en">English</option>'+Object.entries(XLANGS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');s.value=XLG;s.onchange=()=>{localStorage.gkxl=s.value;location.reload()};document.querySelector('.gkbar b').after(s);document.querySelector('.gkbar b').style.flex='1'}
+const GKB=localStorage.gkl||'ar';if(localStorage.gkxlb!==GKB){localStorage.removeItem('gkxl');localStorage.gkxlb=GKB}const XLG=localStorage.gkxl||GKB;{const s=document.createElement('select');s.id='xl';s.title='Exposé language';s.style.cssText='background:#14213d;color:#fff;border:1px solid #fff5;border-radius:8px;padding:7px 8px;font-size:14px';s.innerHTML='<option value="en">English</option>'+Object.entries(XLANGS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');s.value=XLG;s.onchange=()=>{localStorage.gkxl=s.value;location.reload()};document.querySelector('.gkbar b').after(s);document.querySelector('.gkbar b').style.flex='1'}
 const sb=createClient('https://qmghkttvzqapysefablx.supabase.co','sb_publishable_dClcUM_tRo6eVPCRGx_yuA__8qTlERr');
 const q=new URLSearchParams(location.search);
 const {data:{session}}=await sb.auth.getSession();
